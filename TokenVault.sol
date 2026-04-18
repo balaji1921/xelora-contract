@@ -125,7 +125,7 @@ contract TokenVault is Recoverable {
     uint256 _amount
   )
     external
-    onlyOwner
+    onlyMultiOwner
     vaultLoading
     returns(bool)
   {
@@ -147,7 +147,7 @@ contract TokenVault is Recoverable {
    * @dev Should be called after every allocation has been set.
    * @return true if the vault has been successfully locked
    */
-  function lock() external onlyOwner vaultLoading {
+  function lock() external onlyMultiOwner vaultLoading {
     require(tokensAllocated == tokensToBeAllocated, "Expected to allocate all tokens");
     require(token.balanceOf(address(this)) == tokensAllocated, "Vault must own enough tokens to distribute");
 
@@ -162,7 +162,7 @@ contract TokenVault is Recoverable {
    * beneficiaries.
    * @dev Must be locked prior to unlocking. Also, the vestingPeriod must be up.
    */
-  function unlock() external onlyOwner vaultLocked {
+  function unlock() external onlyMultiOwner vaultLocked {
     require(unlockedAt == 0, "Must not be unlocked yet");
     // solium-disable-next-line security/no-block-members
     require(block.timestamp >= lockedAt.add(vestingPeriod), "Lock up must be over");
@@ -194,7 +194,7 @@ contract TokenVault is Recoverable {
     address _beneficiary
   )
     public
-    onlyOwner
+    onlyMultiOwner
     vaultUnlocked
     returns(bool)
   {
